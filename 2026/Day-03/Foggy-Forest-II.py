@@ -67,12 +67,12 @@ LII_1 = lambda : list(map(lambda x:int(x)-1, sys.stdin.readline().split()))
 LII_C = lambda x : list(map(x, sys.stdin.readline().split()))
 MATI = lambda x : [list(map(int, sys.stdin.readline().split())) for _ in range(x)]
 
-base = os.path.dirname(os.path.abspath(__file__))
+base = os.environ.get("CP_DIR", os.path.expanduser("~/CP"))
 sys.stdin  = open(os.path.join(base, "input.txt"), "r")
-sys.stdout = open(os.path.join(base, "output.txt"), "w")
-sys.stderr = open(os.path.join(base, "error.txt"), "w")
+sys.stdout = sys.stderr = open(os.path.join(base, "output.txt"), "w")
 
 start = time.time()
+
 
 def solve():
     L = []
@@ -85,7 +85,37 @@ def solve():
         except:
             break
 
-    # TODO
+    ans = 0
+    for i in range(len(L)):
+        for j in range(len(L[0])):
+            if L[i][j]=='#':
+                for k in range(len(L)):
+                    for l in range(len(L[0])):
+                    # first point is i,j
+                    # second points is k,l
+                        if L[k][l]=='#' and not (i==k and j==l):
+                            t = k-i
+                            t1 = l-j
+
+                            nj = l+t
+                            ni = k-t1
+                            # nit = ni
+                            # nij = nj
+
+                            if len(L)>ni>=0 and len(L[0])>nj>=0 and L[ni][nj]=='#':
+
+                                ni = i-t1
+                                nj = j+t
+                                if len(L)>ni>=0 and len(L[0])>nj>=0 and L[ni][nj]=='#':
+                                    # if random.randint(0,10)==0:
+                                    #     print(i,j)
+                                    #     print(k,l)
+                                    #     print(ni,nj)
+                                    #     print(nit,nij)
+                                    #     exit()
+                                    ans += 1
+
+    print(ans//4)
 
     return
 
