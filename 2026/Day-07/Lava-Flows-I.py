@@ -1,0 +1,127 @@
+import sys,math,cmath,random,os,time,psutil,hashlib
+from heapq import heappush,heappop
+from bisect import bisect_right,bisect_left
+from collections import Counter,deque,defaultdict
+from itertools import permutations,combinations
+from io import BytesIO, IOBase
+from decimal import Decimal,getcontext
+
+process = psutil.Process(os.getpid())
+BUFSIZE = 8192
+class FastIO(IOBase):
+    newlines = 0
+    def __init__(self, file):
+        self._file = file
+        self._fd = file.fileno()
+        self.buffer = BytesIO()
+        self.writable = "x" in file.mode or "r" not in file.mode
+        self.write = self.buffer.write if self.writable else None
+    def read(self):
+        while True:
+            b = os.read(self._fd, max(os.fstat(self._fd).st_size, BUFSIZE))
+            if not b:
+                break
+            ptr = self.buffer.tell()
+            self.buffer.seek(0, 2), self.buffer.write(b), self.buffer.seek(ptr)
+        self.newlines = 0
+        return self.buffer.read()
+    def readline(self):
+        while self.newlines == 0:
+            b = os.read(self._fd, max(os.fstat(self._fd).st_size, BUFSIZE))
+            self.newlines = b.count(b"\n") + (not b)
+            ptr = self.buffer.tell()
+            self.buffer.seek(0, 2), self.buffer.write(b), self.buffer.seek(ptr)
+        self.newlines -= 1
+        return self.buffer.readline()
+    def flush(self):
+        if self.writable:
+            os.write(self._fd, self.buffer.getvalue())
+            self.buffer.truncate(0), self.buffer.seek(0)
+class IOWrapper(IOBase):
+    def __init__(self, file):
+        self.buffer = FastIO(file)
+        self.flush = self.buffer.flush
+        self.writable = self.buffer.writable
+        self.write = lambda s: self.buffer.write(s.encode("ascii"))
+        self.read = lambda: self.buffer.read().decode("ascii")
+        self.readline = lambda: self.buffer.readline().decode("ascii")
+sys.stdin, sys.stdout = IOWrapper(sys.stdin), IOWrapper(sys.stdout)
+
+# functions #
+# MOD = 998244353
+MOD = 10**9 + 7
+RANDOM = random.randrange(1,2**62)
+def gcd(a,b):
+    while b:
+        a,b = b,a%b
+    return a
+def lcm(a,b):
+    return a//gcd(a,b)*b
+
+II = lambda : int(sys.stdin.readline().strip())
+LII = lambda : list(map(int, sys.stdin.readline().split()))
+MI = lambda x : x(map(int, sys.stdin.readline().split()))
+SI = lambda : sys.stdin.readline().strip()
+SLI = lambda : list(map(lambda x:ord(x)-97,sys.stdin.readline().strip()))
+LII_1 = lambda : list(map(lambda x:int(x)-1, sys.stdin.readline().split()))
+LII_C = lambda x : list(map(x, sys.stdin.readline().split()))
+MATI = lambda x : [list(map(int, sys.stdin.readline().split())) for _ in range(x)]
+
+base = os.environ.get("CP_DIR", os.path.expanduser("~/CP"))
+sys.stdin  = open(os.path.join(base, "input.txt"), "r")
+sys.stdout = sys.stderr = open(os.path.join(base, "output.txt"), "w")
+
+start = time.time()
+
+def solve():
+
+    L = []
+    while True:
+        L.append(SI())
+        if not L[-1]:
+            L.pop()
+            break
+
+    d = Counter()
+
+    for j in range(len(L)):
+        for i in L:
+            if "at" in i:
+                z = i.index("at")
+                z += 3
+                d[i[:i.index(' is')]] = tuple(map(int,(i[z:].split(','))))
+            elif "is between" in i:
+                z = i.index("is between")
+                z -= 1
+                a = i[:z]
+                z += 12
+                z1 = i.index('and')-1
+                b = i[z:z1]
+                c = i[z1+5:]
+                if b in d and c in d:
+                    b,c = d[b],d[c]
+                    d[a] = ((b[0]+c[0])//2,(b[1]+c[1])//2)
+            else:
+                z = i.index("from")
+                a = i[z+5:]
+                if a in d:
+                    b = i.index(" is")
+                    b = i[:b]
+                    z = i.index("from")
+                    z1 = i.index("is")+3
+                    st = i[z1:z-1]
+                    st = tuple(map(int,st.split(",")))
+                    d[b] = (d[a][0]+st[0],d[a][1]+st[1])               
+    # print(d)
+    print(d["SHOVEL"])
+
+    return
+
+solve()
+
+print("\n\n\n########## Stats ##########")
+print(f"Time Taken : {time.time()-start:.2f} s")
+mem = process.memory_info().rss / 1e6
+print(f"Memory Used : {mem:.2f} MB")
+print('Hash Value : ',end='')
+print(hashlib.md5(open(__file__, 'rb').read()).hexdigest())
