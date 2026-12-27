@@ -117,10 +117,11 @@ def solve():
     p1, p2, p3, p = pos(1), pos(2), pos(3), pos(2026)
     targets = [(47, 30), (29, 59), (56, 35)]
 
+    ans = []
     for swap in (False, True):
-        for sx in (1,-1):
-            for sy in (1,-1):
-                def turn(q):
+        for sx in (1, -1):
+            for sy in (1, -1):
+                def turn(q, swap=swap, sx=sx, sy=sy):
                     r, c = q
                     if swap:
                         r, c = c, r
@@ -129,12 +130,17 @@ def solve():
                 t = turn(p1)
                 dx, dy = targets[0][0] - t[0], targets[0][1] - t[1]
 
-                def place(q):
-                    x, y = turn(q)
+                def place(q, dx=dx, dy=dy, swap=swap, sx=sx, sy=sy):
+                    x, y = turn(q, swap, sx, sy)
                     return x + dx, y + dy
 
                 if place(p2) == targets[1] and place(p3) == targets[2]:
-                    print(f"{place(p)[0]},{place(p)[1]}")
+                    res = place(p)
+                    if res not in ans:
+                        ans.append(res)
+
+    for x, y in ans:
+        print(f"{x},{y}")
 
     return
 
